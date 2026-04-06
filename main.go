@@ -6,8 +6,15 @@ import (
 	"os"
 )
 
+type config struct {
+	next_location_url     *string
+	previous_location_url *string
+}
+
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
+
+	cfg := &config{}
 
 	for {
 		fmt.Print("Pokedex > ")
@@ -24,9 +31,9 @@ func main() {
 
 		command, exists := available_commands[commandName]
 		if exists {
-			err := command.callback()
+			err := command.callback(cfg)
 			if err != nil {
-				fmt.Println(err)
+				fmt.Println("Error: %v\n", err)
 			}
 		} else {
 			fmt.Println("Unknown command")

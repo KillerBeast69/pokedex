@@ -8,7 +8,7 @@ import (
 type cliCommands struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(cfg *config) error
 }
 
 func getCommands() map[string]cliCommands {
@@ -24,10 +24,20 @@ func getCommands() map[string]cliCommands {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "displays the next 20 location areas in Pokemon world",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "displays the previous 20 location areas in the pokemon world",
+			callback:    commandMapb,
+		},
 	}
 }
 
-func commandHelp() error {
+func commandHelp(cfg *config) error {
 	fmt.Println("\nWelcome to the Pokedex!")
 	fmt.Println("Usage:")
 	fmt.Println()
@@ -39,8 +49,49 @@ func commandHelp() error {
 	return nil
 }
 
-func commandExit() error {
+func commandExit(cfg *config) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
+	return nil
+}
+
+func commandMap(cfg *config) error {
+	url := "https://pokeapi.co/api/v2/location-area/"
+	if cfg.next_location_url != nil {
+		url = *cfg.next_location_url
+	}
+
+	res, err := get_location_area(url)
+	if err != nil {
+		return err
+	}
+
+	cfg.next_location_url = res.Next
+	cfg.previous_location_url = res.Previous
+
+	for _, loc := range res.Results {
+		fmt.Println(loc.Name)
+	}
+	return nil
+}
+
+func commandMapb(cfg *config) error {
+	if cfg.previous_location_url == nil {
+		fmt.Println("you are on the first page")
+		return nil
+	}
+
+	res, err := get_location_area(*cfg.previous_location_url)
+	if err != nil {
+		return err
+	}
+
+	cfg.next_location_url = res.Next
+	cfg.previous_location_url = res.Previous
+
+	for _, loc := range res.Results {
+		fmt.Println(loc.Name)
+	}
+
 	return nil
 }
