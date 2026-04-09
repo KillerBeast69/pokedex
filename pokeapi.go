@@ -5,7 +5,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
+
+	"github.com/KillerBeast69/pokedexcli/internal/pokecache"
 )
+
+var global_cache = pokecache.NewCache(5 * time.Minute)
 
 type LocationAreaResp struct {
 	Count    int     `json:"count"`
@@ -18,6 +23,11 @@ type LocationAreaResp struct {
 }
 
 func get_req(url string) ([]byte, error) {
+	if val, found := global_cache.Get(url); found {
+		fmt.Println("cache hit")
+		return val, nil
+	}
+	fmt.Println("cache miss, fetching from network")
 	res, err := http.Get(url)
 	if err != nil {
 		return nil, fmt.Errorf("network error: %v", err)
@@ -30,6 +40,9 @@ func get_req(url string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response body: %v", err)
 	}
+
+	global_cache.Add(url, body)
+
 	return body, nil
 }
 

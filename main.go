@@ -33,7 +33,7 @@ func main() {
 		if exists {
 			err := command.callback(cfg)
 			if err != nil {
-				fmt.Println("Error: %v\n", err)
+				fmt.Printf("Error: %v\n", err)
 			}
 		} else {
 			fmt.Println("Unknown command")
