@@ -22,6 +22,16 @@ type LocationAreaResp struct {
 	} `json:"results"`
 }
 
+type LocationAreaEndpointResp struct {
+	PokemonEncounters []struct {
+		// Inside each encounter is a "pokemon" object
+		Pokemon struct {
+			Name string `json:"name"`
+			URL  string `json:"url"`
+		} `json:"pokemon"`
+	} `json:"pokemon_encounters"`
+}
+
 func get_req(url string) ([]byte, error) {
 	if val, found := global_cache.Get(url); found {
 		fmt.Println("cache hit")
@@ -57,6 +67,22 @@ func unmarshal_data(data []byte, v interface{}) error {
 func get_location_area(url string) (LocationAreaResp, error) {
 	var response_data LocationAreaResp
 
+	res_data, err := get_req(url)
+	if err != nil {
+		return response_data, err
+	}
+
+	err = unmarshal_data(res_data, &response_data)
+	if err != nil {
+		return response_data, err
+	}
+
+	return response_data, nil
+}
+
+func get_location_area_endpoint(baseURL string, id string) (LocationAreaEndpointResp, error) {
+	var response_data LocationAreaEndpointResp
+	url := baseURL + id
 	res_data, err := get_req(url)
 	if err != nil {
 		return response_data, err

@@ -27,11 +27,16 @@ func main() {
 
 		commandName := clean_user_input[0]
 
+		args := []string{}
+		if len(clean_user_input) > 1 {
+			args = clean_user_input[1:]
+		}
+
 		available_commands := getCommands()
 
 		command, exists := available_commands[commandName]
 		if exists {
-			err := command.callback(cfg)
+			err := command.callback(cfg, args...)
 			if err != nil {
 				fmt.Printf("Error: %v\n", err)
 			}

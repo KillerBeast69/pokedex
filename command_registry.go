@@ -8,7 +8,7 @@ import (
 type cliCommands struct {
 	name        string
 	description string
-	callback    func(cfg *config) error
+	callback    func(cfg *config, args ...string) error
 }
 
 func getCommands() map[string]cliCommands {
@@ -34,10 +34,15 @@ func getCommands() map[string]cliCommands {
 			description: "displays the previous 20 location areas in the pokemon world",
 			callback:    commandMapb,
 		},
+		"explore": {
+			name:        "explore",
+			description: "it takes the name of a location and displays a list of all the pokemon located there",
+			callback:    commandExplore,
+		},
 	}
 }
 
-func commandHelp(cfg *config) error {
+func commandHelp(cfg *config, args ...string) error {
 	fmt.Println("\nWelcome to the Pokedex!")
 	fmt.Println("Usage:")
 	fmt.Println()
@@ -49,13 +54,13 @@ func commandHelp(cfg *config) error {
 	return nil
 }
 
-func commandExit(cfg *config) error {
+func commandExit(cfg *config, args ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	url := "https://pokeapi.co/api/v2/location-area/"
 	if cfg.next_location_url != nil {
 		url = *cfg.next_location_url
@@ -75,7 +80,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, args ...string) error {
 	if cfg.previous_location_url == nil {
 		fmt.Println("you are on the first page")
 		return nil
@@ -91,6 +96,31 @@ func commandMapb(cfg *config) error {
 
 	for _, loc := range res.Results {
 		fmt.Println(loc.Name)
+	}
+
+	return nil
+}
+
+func commandExplore(cfg *config, args ...string) error {
+	if len(args) != 1 {
+		return fmt.Errorf("you must provide a location area name\nexample: explore <area name>")
+	}
+
+	area_name := args[0]
+
+	fmt.Printf("exploring %s...\n", area_name)
+
+	url := "https://pokeapi.co/api/v2/location-area/"
+
+	res, err := get_location_area_endpoint(url, area_name)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("found pokemon")
+
+	for _, encounter := range res.PokemonEncounters {
+		fmt.Printf(" - %s\n", encounter.Pokemon.Name)
 	}
 
 	return nil
