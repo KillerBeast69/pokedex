@@ -33,7 +33,21 @@ type LocationAreaEndpointResp struct {
 }
 
 type Pokemon struct {
-	BaseExperience int `json:"base_experience"`
+	BaseExperience int    `json:"base_experience"`
+	Name           string `json:"name"`
+	Height         int    `json:"height"`
+	Weight         int    `json:"weight"`
+	Stats          []struct {
+		BaseStat int `json:"base_stat"`
+		Stat     struct {
+			Name string `json:"name"`
+		} `json:"stat"`
+	}
+	Types []struct {
+		Type struct {
+			Name string `json:"name"`
+		} `json:"type"`
+	} `json:"types"`
 }
 
 func get_req(url string) ([]byte, error) {
@@ -100,14 +114,14 @@ func get_location_area_endpoint(baseURL string, id string) (LocationAreaEndpoint
 	return response_data, nil
 }
 
-func get_pokemon_info(baseURL string, id string) (Pokemon, error) {
+func get_pokemon_info(id string) (Pokemon, error) {
 	var response_data Pokemon
-	url := baseURL + id
+	url := "https://pokeapi.co/api/v2/pokemon/" + id
+
 	res_data, err := get_req(url)
 	if err != nil {
 		return response_data, err
 	}
-
 	err = unmarshal_data(res_data, &response_data)
 	if err != nil {
 		return response_data, err

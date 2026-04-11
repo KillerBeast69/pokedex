@@ -42,8 +42,13 @@ func getCommands() map[string]cliCommands {
 		},
 		"catch": {
 			name:        "catch",
-			description: "it takes the name of the pokemon and and tries to catch it",
+			description: "it takes the name of the pokemon and tries to catch it",
 			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "takes the name of the pokemon and prints the name, height, weight, stats and type(s) of the pokemon",
+			callback:    commandInspect,
 		},
 	}
 }
@@ -141,9 +146,7 @@ func commandCatch(cfg *config, args ...string) error {
 
 	fmt.Printf("Throwing a Pokeball at %s...\n", pokemon_name)
 
-	url := "https://pokeapi.co/api/v2/pokemon/"
-
-	res, err := get_pokemon_info(url, pokemon_name)
+	res, err := get_pokemon_info(pokemon_name)
 	if err != nil {
 		return err
 	}
@@ -173,6 +176,36 @@ func commandCatch(cfg *config, args ...string) error {
 		cfg.caught_pokemon[pokemon_name] = res
 	} else {
 		fmt.Printf("%s escaped\n", pokemon_name)
+	}
+
+	return nil
+}
+
+func commandInspect(cfg *config, args ...string) error {
+	if len(args) != 1 {
+		return fmt.Errorf("you must provide a pokemon name\nexample: inspect <pokemon name>")
+	}
+
+	pokemon_name := args[0]
+
+	pokemon, exists := cfg.caught_pokemon[pokemon_name]
+	if !exists {
+		fmt.Println("you have not caught that pokemon")
+		return nil
+	}
+
+	fmt.Printf("Name: %s\n", pokemon.Name)
+	fmt.Printf("Height: %d\n", pokemon.Height)
+	fmt.Printf("Weight: %d\n", pokemon.Weight)
+
+	fmt.Println("Stats:")
+	for _, stat := range pokemon.Stats {
+		fmt.Printf("  -%s: %d\n", stat.Stat.Name, stat.BaseStat)
+	}
+
+	fmt.Println("Types:")
+	for _, type_info := range pokemon.Types {
+		fmt.Printf("  -%s\n", type_info.Type.Name)
 	}
 
 	return nil
