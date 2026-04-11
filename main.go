@@ -9,12 +9,15 @@ import (
 type config struct {
 	next_location_url     *string
 	previous_location_url *string
+	caught_pokemon        map[string]Pokemon
 }
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	cfg := &config{}
+	cfg := &config{
+		caught_pokemon: make(map[string]Pokemon),
+	}
 
 	for {
 		fmt.Print("Pokedex > ")

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand"
 	"os"
 )
 
@@ -38,6 +39,11 @@ func getCommands() map[string]cliCommands {
 			name:        "explore",
 			description: "it takes the name of a location and displays a list of all the pokemon located there",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "it takes the name of the pokemon and and tries to catch it",
+			callback:    commandCatch,
 		},
 	}
 }
@@ -121,6 +127,52 @@ func commandExplore(cfg *config, args ...string) error {
 
 	for _, encounter := range res.PokemonEncounters {
 		fmt.Printf(" - %s\n", encounter.Pokemon.Name)
+	}
+
+	return nil
+}
+
+func commandCatch(cfg *config, args ...string) error {
+	if len(args) != 1 {
+		return fmt.Errorf("you must provide a pokemon name\nexample: catch <pokemon name>")
+	}
+
+	pokemon_name := args[0]
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemon_name)
+
+	url := "https://pokeapi.co/api/v2/pokemon/"
+
+	res, err := get_pokemon_info(url, pokemon_name)
+	if err != nil {
+		return err
+	}
+
+	base_exp := res.BaseExperience
+
+	rollout := rand.Float64()
+	var prob float64
+
+	switch {
+	case base_exp <= 50:
+		prob = 1.0
+	case base_exp <= 100:
+		prob = 0.75
+	case base_exp <= 175:
+		prob = 0.5
+	case base_exp <= 250:
+		prob = 0.3
+	case base_exp <= 340:
+		prob = 0.05
+	default:
+		prob = 0.01
+	}
+
+	if prob >= rollout {
+		fmt.Printf("%s was caught!\n", pokemon_name)
+		cfg.caught_pokemon[pokemon_name] = res
+	} else {
+		fmt.Printf("%s escaped\n", pokemon_name)
 	}
 
 	return nil
