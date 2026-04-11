@@ -50,6 +50,11 @@ func getCommands() map[string]cliCommands {
 			description: "takes the name of the pokemon and prints the name, height, weight, stats and type(s) of the pokemon",
 			callback:    commandInspect,
 		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "prints the list of all the pokemon you have",
+			callback:    commandPokedex,
+		},
 	}
 }
 
@@ -174,6 +179,7 @@ func commandCatch(cfg *config, args ...string) error {
 	if prob >= rollout {
 		fmt.Printf("%s was caught!\n", pokemon_name)
 		cfg.caught_pokemon[pokemon_name] = res
+		fmt.Println("You may now inspect it with the inspect command.")
 	} else {
 		fmt.Printf("%s escaped\n", pokemon_name)
 	}
@@ -206,6 +212,20 @@ func commandInspect(cfg *config, args ...string) error {
 	fmt.Println("Types:")
 	for _, type_info := range pokemon.Types {
 		fmt.Printf("  -%s\n", type_info.Type.Name)
+	}
+
+	return nil
+}
+
+func commandPokedex(cfg *config, args ...string) error {
+	fmt.Println("Your Pokedex:")
+	if len(cfg.caught_pokemon) == 0 {
+		fmt.Println("You have not caught any pokemon yet!")
+		return nil
+	}
+
+	for _, pokemon := range cfg.caught_pokemon {
+		fmt.Printf(" - %s\n", pokemon.Name)
 	}
 
 	return nil

@@ -42,7 +42,7 @@ type Pokemon struct {
 		Stat     struct {
 			Name string `json:"name"`
 		} `json:"stat"`
-	}
+	} `json:"stats"`
 	Types []struct {
 		Type struct {
 			Name string `json:"name"`
